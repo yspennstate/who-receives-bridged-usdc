@@ -1,0 +1,464 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Who receives bridged USDC?}, pdfauthor={Yitzchak Shmalo}}
+
+\title{Who receives bridged USDC?\\ Senders and recipients in Circle's transfer protocol}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer
+Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research
+partnership with Axia (BRAG Research Partnership).}}
+\date{December 2026}
+
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Circle's transfer protocol moves the stablecoin USD Coin (USDC) between blockchains and records the sending and the
+receiving account. In 386{,}614 transfers among Ethereum, Arbitrum and Base from 1 August to 20 December 2026 the
+recipient is the sender in 30.6 per cent: in 83.8 per cent for key-holding accounts and 20.3 per cent for contracts.
+A rule that pairs a departure with an arrival at the same address is right in 98.8 per cent of its pairs and finds
+28.1 per cent of all pairs. Trying the signing account as well finds 42.8 per cent, and adding the recipients the
+sender used on earlier days finds 75.5 per cent, at a precision of 99.1 per cent. The true pairs are those the
+protocol's fields join. Two addresses passing money back and forth carry 30.1 per cent of the value moved.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+To follow money from one ledger to another one has to know which arrival belongs to which departure. Where a
+bridge logs that link it can be read off; where it does not, the link has to be guessed, and the simplest guess is
+that the money arrives at the address it left from. Addresses of one user have been grouped from their behaviour,
+for Bitcoin by Meiklejohn et al.\ \cite{meiklejohn} and for the account model of Ethereum by Victor \cite{victor},
+who found the reuse of deposit addresses the most effective of the heuristics compared. Across ledgers, Yousaf,
+Kappos and Meiklejohn \cite{yousaf} traced
+transactions across ledgers from the records of an exchange service. Later work rebuilds the correspondence for
+particular bridges, for instance from the logs of the bridge contracts \cite{connector} or, across unlike ledgers,
+with parsers derived from protocol documentation \cite{lin}. A recent survey of matching methods lists the reuse of
+an address as one of the signals in use \cite{zheng}. Between Ethereum and Polygon, Yan, Huang and Tessone \cite{yan} use
+that a user has the same address on both chains, together with time, value and token. Augusto, Vasconcelos, Correia and Zhang \cite{augusto} noted, in data
+from five bridges including Circle's for June to December 2024, that users often name a recipient other than the
+depositing address. For Circle's protocol we measure here how often this happens, how it depends on the kind of
+sender, and what the signer of the transaction adds. The costs, activity and economic effects of bridge traffic have been measured in \cite{costs,cao}.
+
+How good the same-address guess is can be settled exactly where the true pairs are known. An earlier paper
+\cite{flows} found, over three days of Circle transfers, that such a rule was right in 99.5 per cent of its matches
+and found 27 per cent of the pairs. It gave as the reason that the two addresses agree in only about 30 per cent of
+pairs, and asked what precision and recall a rule of this kind can reach. Here we measure it over 141 days and
+then look at who those senders are and where their money goes. We find that most of what the rule misses is sent
+by contracts, and that trying the account that signed the transaction raises the share of pairs found from 28.1 to
+42.8 per cent, and that the recipients a sender used on earlier days raise it to 75.5.
+
+Section~\ref{sec:data} gives the data and the definitions. Section~\ref{sec:rule} scores the rule, Section~\ref{sec:who} splits the transfers by sender, and Section~\ref{sec:signer} asks what the source transaction shows and what the sender's earlier recipients add. Section~\ref{sec:limits} lists the limits.
+
+\section{Data and definitions}\label{sec:data}
+The \phantomsection\label{n:cctp}Cross-Chain Transfer Protocol (CCTP) \cite{cctp} destroys USDC on one chain, the
+\phantomsection\label{n:burn}\emph{burn}, and creates the same amount less a fee on another, the
+\phantomsection\label{n:mint}\emph{mint}. Both steps are logged by the protocol's contracts. The burn record names
+the account whose USDC is destroyed, here the \phantomsection\label{n:sender}\emph{sender}, and the account that
+is to receive it on the other chain, the \phantomsection\label{n:recipient}\emph{recipient}. The sender need not be
+the account that signed the transaction. A transfer is \phantomsection\label{n:same}\emph{same-address} if sender
+and recipient are the same 20-byte address. The \phantomsection\label{n:share}same-address share of a set of
+transfers is the fraction of them that are same-address; by value, the fraction of their USDC.
+
+We take every burn on Ethereum, Arbitrum or Base bound for another of these three chains, under both versions of
+the protocol, from 1 August to 20 December 2026: 142 days and 386{,}614 burns carrying 21.49 billion USDC. The
+tables are those of the AWS Public Blockchain Data registry \cite{aws}, which for Arbitrum and Base are supplied
+by SonarX. A version~1 burn and its mint carry the same source chain and nonce. A version~2 mint is assigned to
+the earliest unused burn with the same source, destination, sender, recipient and amount, and never to a later
+burn (block clocks of different chains may differ, so five seconds are allowed). We call the pairs so obtained
+the \phantomsection\label{n:true}\emph{true pairs}. Over the days scored below there are 381{,}050, of which
+335{,}256 are of version~2 and 45{,}794 of version~1. A version~2 pair is thus assigned from the fields of the two
+records, not read from a common key; among records with identical fields this assignment and the rule of
+Section~\ref{sec:rule} both take the earliest, so which burn of such a group goes with which mint is a
+convention.
+
+A \phantomsection\label{n:contract}\emph{contract} sender is an address that has program code on the source chain;
+every other sender we call a \phantomsection\label{n:key}\emph{key account}. Code was read with the node call
+\texttt{eth\_getCode} at the latest block on 29 December 2026, not at the time of the burn, and an account that
+only delegates to code under EIP-7702 \cite{delegation} counts as a key account.
+
+Figure~\ref{fig:rule} shows the two records of one transfer and what the rule of Section~\ref{sec:rule} is allowed
+to see of them.
+\begin{figure}[b]
+\centering
+\phantomsection\label{n:fig}
+\begin{tikzpicture}[box/.style={draw,align=center,minimum width=4.6cm,minimum height=1.5cm},>=Latex]
+\node[box] (b) at (0,0) {burn on the source chain\\ sender $A$, amount $v$, time $t$\\ names recipient $B$};
+\node[box] (m) at (8,0) {mint on the destination chain\\ recipient $B$, amount $v'\le v$\\ time $t'>t$};
+\draw[->] (b) -- node[above]{true pair} (m);
+\draw[dashed,->] (b.south) .. controls (2,-2) and (6,-2) .. node[below]{the rule looks for a mint to $A$} (m.south);
+\end{tikzpicture}
+\caption{One transfer. The rule ignores how the true pair was obtained (Section~\ref{sec:data}) and looks for
+an arrival at the sender's address, so it can find the pair only if $B=A$.}\label{fig:rule}
+\end{figure}
+
+\section{The same-address rule}\label{sec:rule}
+The \phantomsection\label{n:rule}rule takes the burns of a day in order of time and pairs each with the earliest
+unused mint, to the same address on another chain, within 30 minutes and of an amount no larger than the burn and
+at most 0.5 per cent smaller. It is offered every burn on the three chains, including those bound for other
+chains, and does not read the burn's destination field: on the days scored these are 1{,}693{,}172 burns, of which
+1{,}308{,}069 are bound elsewhere, and a pair made with one of those counts against its precision. (Offered only
+the burns bound for the three chains, it is right in 99.7 per cent of its pairs and finds 28.4 per cent.) Its
+\phantomsection\label{n:precision}\emph{precision} is the fraction of its pairs
+that are true pairs, and its \phantomsection\label{n:recall}\emph{recall} the fraction of true pairs it finds. It
+is offered only the protocol's own mints as arrivals, not every USDC transfer on the three chains, so the figures
+below say how well the rule separates bridge arrivals from one another, not how well it picks them out of all
+traffic; the latter is harder \cite{flows}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+period & days & true pairs & same-address share & precision & recall\\
+\midrule
+August & 31 & 77\,848 & 0.340 & 0.988 & 0.324\\
+September & 30 & 81\,137 & 0.325 & 0.988 & 0.303\\
+October & 31 & 81\,672 & 0.261 & 0.986 & 0.236\\
+November & 30 & 89\,231 & 0.278 & 0.987 & 0.252\\
+December (to the 20th) & 19 & 51\,162 & 0.329 & 0.993 & 0.306\\
+all & 141 & 381\,050 & 0.304 & 0.988 & 0.281\\
+\bottomrule
+\end{tabular}
+\caption{The rule scored against the true pairs, by month.}\label{tab:rule}
+\end{table}
+
+Over the whole period the rule is right in 98.8 per cent of its pairs and finds 28.1 per cent of all pairs. A
+pair found by the rule can be right only if the transfer is same-address, so the same-address share is the most
+that recall can reach. The rule comes close to that limit: it recovers 92.6 per cent of the same-address
+pairs (Table~\ref{tab:rule}). A wider time window or a looser amount can therefore add little. What limits it is
+that most transfers arrive somewhere else.
+
+As a control we moved every arrival one day later, so that no pair the rule then finds can be true. It found 15
+pairs in 141 days, against 108{,}530 on the true times. The rule is scored on 141 of the 142 days; the scoring run
+for 13 December is missing, and the other counts include that day.
+
+\section{Who sends and who receives}\label{sec:who}
+We look first at the two kinds of sender, then at where contracts send, and last at the two addresses that carry
+the most value.
+\subsection{Contracts and key accounts}\label{sec:kind}
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+sender & burns & same-address share & USDC, millions & share by value\\
+\midrule
+contract & 324\,053 & 0.203 & 13\,388 & 0.028\\
+\quad without the pair's burns & 297\,626 & 0.221 & 6\,764 & 0.055\\
+key account & 62\,561 & 0.838 & 8\,107 & 0.715\\
+\midrule
+all & 386\,614 & 0.306 & 21\,494 & 0.287\\
+\bottomrule
+\end{tabular}
+\caption{Burns by the kind of the sender. The pair's burns are those sent by the two addresses of
+Section~\ref{sec:pair}.}\label{tab:kind}
+\end{table}
+Contracts sent 83.8 per cent of the burns. Their recipient is the sending address 20.3 per cent of the time,
+against 83.8 per cent for key accounts (Table~\ref{tab:kind}). The gap is there on all three chains: the shares
+for contracts on Arbitrum, Base and Ethereum are 13.6, 11.9 and 37.7 per cent, and for key accounts 81.8, 91.3
+and 80.6 per cent. By value it is wider, 2.8 per cent against 71.5.
+
+\subsection{Where contracts send}\label{sec:receivers}
+We looked at the 20 senders with the most transfers to another address; all 20 are contracts on their source
+chain, and they account for 203{,}112 of the 268{,}315 burns that are not same-address. For each we counted how
+many distinct recipients they use. For several, the ten most frequent recipients take less than 30 per cent of the
+transfers: 111{,}180 burns in all, among them two senders whose 26{,}292 burns each name a new recipient. For
+others the ten most frequent take at least 90 per cent, and in each case these are one to three addresses:
+76{,}866 burns. The remaining 15{,}066 lie in between. So there is no single way in which a contract's transfers
+leave the same-address rule. Some contracts forward to whoever their user names; others move money between a few
+fixed places, and those can be followed once the places are known.
+
+\subsection{Two addresses}\label{sec:pair}
+The largest instance of the second kind is a pair of addresses:
+\begin{center}
+\texttt{0x2917956eff0b5eaf030abdb4ef4296df775009ca}\\
+\texttt{0x1601843c5e9bc251a3272907010afa41fa18347e}
+\end{center}
+The first, on Base, sent 14{,}132 burns, 3{,}224.7 million USDC, to the second on Ethereum. The second sent
+11{,}205 burns, 3{,}251.0 million, from Ethereum back to the first on Base. Together this is 30.1 per cent of the
+value of all burns.
+Over the whole period the two totals differ by 0.8 per cent; month by month they differ far more
+(Table~\ref{tab:pair}). Most of these burns, 24{,}697 of 25{,}337, use version~1. We checked one day, 15 November,
+against the chains' tables of token transfers. These are separate from the decoded bridge logs, though they come
+from the same provider. A mint from the zero address of the same amount was there for 190 of the 191 transfers
+arriving on Base and for 179 of the 180 arriving on Ethereum. We do not know who controls the two addresses, and draw
+no conclusion about the purpose of the traffic.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+millions of USDC & August & September & October & November & 1--20 December\\
+\midrule
+Base to Ethereum & 424 & 401 & 812 & 1382 & 206\\
+Ethereum to Base & 708 & 436 & 937 & 940 & 231\\
+\bottomrule
+\end{tabular}
+\caption{Transfers between the two addresses, by month.}\label{tab:pair}
+\end{table}
+
+A figure for bridge traffic by value, such as a net flow between chains, is therefore sensitive to whether these
+two addresses are included, and we suggest that they be shown separately.
+
+\section{What the source transaction shows}\label{sec:signer}
+A burn sits in a transaction that somebody signed. Call that account the
+\phantomsection\label{n:signer}\emph{signer}. When a contract sends, the signer is often the person it acts for.
+Table~\ref{tab:signer} gives the share of transfers whose recipient is the sender, is the signer, or is one of
+the two.
+\begin{table}[tbp]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{share of transfers} & \multicolumn{3}{c}{share of value}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+recipient is & sender & signer & either & sender & signer & either\\
+\midrule
+all burns & 0.306 & 0.283 & 0.459 & 0.287 & 0.386 & 0.409\\
+sent by a contract & 0.203 & 0.183 & 0.386 & 0.028 & 0.196 & 0.224\\
+\quad without the pair's burns & 0.221 & 0.199 & 0.420 & 0.055 & 0.387 & 0.443\\
+sent by a key account & 0.838 & 0.800 & 0.839 & 0.715 & 0.700 & 0.715\\
+\bottomrule
+\end{tabular}
+\caption{Who the recipient is, read from the source chain alone.}\label{tab:signer}
+\end{table}
+
+Offering both addresses raises the share of transfers whose recipient is a candidate from 30.6 to 45.9 per cent,
+and for contract senders from 20.3 to 38.6. For key accounts the signer adds almost nothing, as one would expect.
+The gain is there in every month (Figure~\ref{fig:months}). In 11.2 per cent of the transfers of key accounts on
+the scored days another account signed, and that account is almost never the recipient, which is why the signer
+alone is right less often than the sender.
+
+We then ran the rule with this second candidate. After the first pass, each burn left unmatched whose signer is
+not its sender is paired, under the same conditions, with an arrival at the signer's address that the first pass
+did not use. The second pass adds 56{,}266 pairs, of which 55{,}920 are true pairs. With both passes the rule finds
+42.8 per cent of all pairs at a precision of 99.0 per cent (Table~\ref{tab:two}), and the gain is nearly all among
+contract senders. With the arrivals moved one day later the two passes find 17 pairs. Offered only the burns bound
+for the three chains, the two passes are right in 99.7 per cent of their pairs and find 43.1 per cent.
+
+A relayer or a bundler signs for many senders, and money that arrives at its address need not come from the
+burn in hand. For each signer we counted the senders other than itself that it had signed for, on the day of the
+burn and on earlier days; the source chain alone gives this number. Of the 56{,}266 pairs of the second pass,
+31{,}019 use a signer with one such sender, and 99.7 per cent of them are true pairs. Another 25{,}213 use a signer with two
+to ten, and 99.0 per cent of these are true. The remaining 34 use a signer with eleven to a hundred. Signers with more than a
+hundred senders signed 211{,}349 of the 1{,}285{,}120 burns signed by an address other than the sender, transfers to
+other chains included, and give no pair at all. Keeping only the signers with one sender would leave the precision
+of the two passes at 99.0 per cent and lower their recall from 42.8 to 36.3 per cent.
+
+\begin{table}[tbp]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{sender only} & \multicolumn{2}{c}{sender, then signer}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+burns sent by & true pairs & precision & recall & precision & recall\\
+\midrule
+contract & 320\,516 & 0.985 & 0.196 & 0.989 & 0.370\\
+key account & 60\,534 & 0.993 & 0.734 & 0.993 & 0.735\\
+\midrule
+all & 381\,050 & 0.988 & 0.281 & 0.990 & 0.428\\
+\bottomrule
+\end{tabular}
+\caption{The rule with the sender alone and with the signer as a second candidate, on the 141 scored days.}
+\label{tab:two}
+\end{table}
+\begin{figure}[tbp]
+\centering
+\selectcolormodel{rgb}
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.86\textwidth, height=5.6cm, ymin=0, ymax=0.6, bar width=11pt,
+ symbolic x coords={August,September,October,November,December}, xtick=data,
+ ylabel={share of transfers}, legend style={at={(0.5,1.03)},anchor=south,legend columns=2,draw=none,
+  /tikz/every even column/.append style={column sep=14pt}},
+ legend image code/.code={\draw[#1] (0cm,-0.1cm) rectangle (0.3cm,0.12cm);}]
+\addplot[draw=black,fill=black!60] coordinates {(August,0.341) (September,0.327) (October,0.263) (November,0.280) (December,0.333)};
+\addplot[draw=black,fill=black!15] coordinates {(August,0.447) (September,0.506) (October,0.436) (November,0.433) (December,0.485)};
+\legend{recipient is the sender,recipient is the sender or the signer}
+\end{axis}
+\end{tikzpicture}
+\caption{All transfers by month; December runs to the 20th.}\label{fig:months}
+\end{figure}
+
+The signer is the field \texttt{from} of the transaction. We compared it with a second source for 60 burns drawn
+at random among those whose recipient is not the sender, half of them with the recipient as signer: a public node
+gave the same answer for all 60.
+
+\subsection{Recipients from earlier days}\label{sec:history}
+The burn record names the recipient, so one can ask how much a sender's past tells about its next transfer. We add
+a third pass. A burn that the two passes left unmatched is paired, under the same conditions on time, amount and
+chain, with the earliest unused arrival at any address that the same sender named as recipient in a burn of an
+earlier day, counting from 1 August. The pass adds 125{,}542 pairs, of which 124{,}476 are true pairs, and the three
+passes together find 75.5 per cent of all pairs at a precision of 99.1 per cent (Table~\ref{tab:history}). With the
+arrivals moved one day later, this pass, offered every burn, finds 26 pairs.
+
+Amount and time alone find more of the true pairs than the history does, but with many more errors. If the third pass accepts
+an arrival at any address, it adds 203{,}722 pairs of which only 84.3 per cent are true. In that form the three passes reach
+87.9 per cent of all pairs, but only 90.9 per cent of what they report is right. The history therefore acts
+as a filter: it gives up some true pairs and removes most of the false ones. The histories differ widely in size. Among all burns offered,
+including those bound elsewhere, whose recipient is neither the sender nor the signer, after the first thirty days,
+half came from a sender with at most four
+earlier recipients, and one in ten from a sender with more than 6{,}000.
+
+The history here is read from the recipient field of earlier burn records. A history learned only from the pairs of
+the second pass, which needs no such field, adds 675 pairs.
+\begin{table}[tbp]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+arrivals accepted at & pairs & precision & recall\\
+\midrule
+the sender, then the signer & 164\,796 & 0.990 & 0.428\\
+\quad then an earlier recipient of the sender & 290\,338 & 0.991 & 0.755\\
+\quad or, instead, any address & 368\,518 & 0.909 & 0.879\\
+\bottomrule
+\end{tabular}
+\caption{The rule with a third pass, on the 141 scored days; each line counts all passes up to it.}
+\label{tab:history}
+\end{table}
+
+\section{Limits}\label{sec:limits}
+Only one protocol and three chains are read. Transfers to other chains are left out. Contract code is read at one
+later time, so an address that received code after its burns is counted as a contract. A sender is an address; one
+person or firm may use many, and many may share one contract. That two addresses differ does not mean that the
+money changed owner. A signer need not be the owner of the money: a relayer or a bundler may sign for someone else. The
+earlier recipients of Section~\ref{sec:history} are read from records that name them; for a bridge whose records do not, that
+history would have to come from another source. The rule was
+scored against mints only (Section~\ref{sec:rule}). The check of the two
+addresses against token transfers covers one day.
+
+\section*{Open problems}\label{sec:open}
+\begin{enumerate}
+\item Nearly half of the pairs of the second pass come from a signer that signs for two to ten senders
+(Section~\ref{sec:signer}). Are those senders contracts of one owner, so that the signer can be used to group them?
+A match shows where their money arrives, not who controls them.
+\item After the third pass of Section~\ref{sec:history} a quarter of the true pairs are still not found. Can they be
+found from what else the source transaction logs, or from links between senders? We read only the burn record, the
+signer, the code of the sender and its earlier recipients.
+\item How well does the rule do, with and without the signer, when every USDC transfer on the destination chain
+is a possible arrival? Our score uses mints only, and the figures of \cite{flows} for all transfers cover three days.
+\item Do other bridges show the same gap between contracts and key accounts? Only one protocol is read here.
+\item What is the traffic between the two addresses of Section~\ref{sec:pair}? Ledger records show amounts and
+times; they do not show who controls an address or why it sends.
+\end{enumerate}
+
+\section*{Code and data availability}\label{sec:code}
+The programs and the totals behind every table and figure are at
+\url{https://github.com/yspennstate/who-receives-bridged-usdc}. The repository holds totals only and no copy of
+the chain data, which is public \cite{aws}. The research methodology is documented in the Math Brain repository,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\section*{Acknowledgments}
+The author acknowledges the Math Brain~\cite{MathBrain,MathBrainPaper} and Brain
+Framework~\cite{framework} research infrastructure used for this paper, a research memory that Claude (Anthropic) and Codex (OpenAI) agents have built.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European
+Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported
+by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep
+Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and
+by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google
+Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author has a management role and holds equity in Convex Nexus Capital, which is included in the funding
+declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+The author chose the subject, framed the questions and directed the work. The author is responsible for every claim
+and any remaining error. The programs that decode the bridge logs and match burns to mints are those of the
+earlier paper \cite{flows}. Claude agents made by Anthropic, mainly Claude Sonnet 5.6, wrote the programs, those of the earlier paper and
+those of this one, and ran them on rented cloud servers. The daily results were saved as they came. Claude agents
+also wrote the text, the tables and the figures. Two checks against a second source were run:
+the transfers between the two addresses against tables of token transfers for one day, and the signer of 60
+sampled burns against a public node. Separate Claude agents (Claude Sonnet 5.6) then read the paper,
+compared its figures with the stored totals and checked the identifiers of the references. The work was done
+in December 2026 and the computations are in Python (see Code and data availability). The paper states no
+theorems, and no proof assistant or formal verification was used. The question of how well a same-address rule can
+do was asked in \cite{flows}, and tracing across ledgers from records goes back to Yousaf, Kappos and Meiklejohn
+\cite{yousaf}. As far as the author knows, the split of the same-address share by the kind of the sender, the share
+of recipients that signed the source transaction and the gain from trying the signer have not been measured
+before.
+
+\begin{thebibliography}{99}
+\bibitem{meiklejohn} S. Meiklejohn, M. Pomarole, G. Jordan, K. Levchenko, D. McCoy, G. M. Voelker and S. Savage,
+A fistful of bitcoins: characterizing payments among men with no names, in \emph{Proceedings of the 2013 Internet
+Measurement Conference}, 2013, 127--140. \href{https://doi.org/10.1145/2504730.2504747}{doi:10.1145/2504730.2504747}.
+\bibitem{victor} F. Victor, Address clustering heuristics for Ethereum, in \emph{Financial Cryptography and Data
+Security}, Lecture Notes in Computer Science, 2020, 617--633.
+\href{https://doi.org/10.1007/978-3-030-51280-4_33}{doi:10.1007/978-3-030-51280-4\_33}.
+\bibitem{yousaf} H. Yousaf, G. Kappos and S. Meiklejohn, Tracing transactions across cryptocurrency ledgers,
+in \emph{28th USENIX Security Symposium}, 2019. \href{https://arxiv.org/abs/1810.12786}{arXiv:1810.12786}.
+\bibitem{yan} T. Yan, C. Huang and C. J. Tessone, Tracing cross-chain transactions between EVM-based
+blockchains: an analysis of Ethereum--Polygon bridges, 2025.
+\href{https://arxiv.org/abs/2504.15449}{arXiv:2504.15449}.
+\bibitem{augusto} A. Augusto, A. Vasconcelos, M. Correia and L. Zhang, XChainDataGen: a cross-chain dataset
+generation framework, 2025. \href{https://arxiv.org/abs/2503.13637}{arXiv:2503.13637}.
+\bibitem{lin} D. Lin, H. Xiao, Z. Li, X. Luo, J. Chen, J. Wu and Z. Zheng, Bridging the opacity:
+evidence-backed cross-chain transaction correspondence reconstruction across heterogeneous blockchains, 2026.
+\href{https://arxiv.org/abs/2609.18158}{arXiv:2609.18158}.
+\bibitem{connector} D. Lin, J. Wu, Y. Su, Z. Zheng, Y. Nan, Q. Zhang, B. Song and Z. Zheng, CONNECTOR: enhancing
+the traceability of decentralized bridge applications via automatic cross-chain transaction association, 2024.
+\href{https://arxiv.org/abs/2409.04937}{arXiv:2409.04937}.
+\bibitem{zheng} H. Zheng, Q. Fu, J. Liu, Q. Wang, W. Wang and T. H. Yuen, SoK: cross-chain transaction
+identification and matching, 2026. \href{https://arxiv.org/abs/2608.17532}{arXiv:2608.17532}.
+\bibitem{costs} K. Yan, B. Lu, P. Agrawal, J. Li, W. Diao and X. Zhang, An empirical study on cross-chain
+transactions: costs, inconsistencies, and activities, in \emph{Proceedings of the 20th ACM Asia Conference on
+Computer and Communications Security}, 2025, 939--954.
+\href{https://doi.org/10.1145/3708821.3733878}{doi:10.1145/3708821.3733878}.
+\bibitem{cao} Y. Cao, M. Zheng, L. W. Cong, S. Li and X. Wang, The price of interoperability: exploring
+cross-chain bridges and their economic consequences, 2026.
+\href{https://arxiv.org/abs/2604.03083}{arXiv:2604.03083}.
+\bibitem{flows} Y. Shmalo, How far and how fast value travels on public blockchains, 2026.
+\href{https://doi.org/10.5281/zenodo.25628161}{doi:10.5281/zenodo.25628161}.
+\bibitem{aws} AWS Public Blockchain Data, Registry of Open Data on AWS, accessed December 2026.
+\url{https://registry.opendata.aws/aws-public-blockchain/}.
+\bibitem{cctp} Circle, Cross-Chain Transfer Protocol, documentation, accessed December 2026.
+\url{https://developers.circle.com/cctp}.
+\bibitem{delegation} V. Buterin, S. Wilson, A. Dietrichs and lightclient, EIP-7702: Set code for EOAs,
+Ethereum Improvement Proposals, 2024. \url{https://eips.ethereum.org/EIPS/eip-7702}.
+\bibitem{framework} Y. Shmalo, \emph{Brain Framework: public description of the method}, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+\bibitem{MathBrain} Y. Shmalo, \emph{Math Brain}, public research repository, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+\bibitem{MathBrainPaper} Y. Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \href{https://doi.org/10.5281/zenodo.24156239}{doi:10.5281/zenodo.24156239}.
+\end{thebibliography}
+
+\section*{Notation}
+\renewcommand{\arraystretch}{1.3}\setlength{\pdflinkmargin}{-0.5pt}
+\begin{longtable}{@{}p{0.19\textwidth}p{0.47\textwidth}p{0.10\textwidth}p{0.14\textwidth}@{}}
+\toprule
+term & meaning & section & defined\\
+\midrule
+\endhead
+CCTP & Circle's Cross-Chain Transfer Protocol & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:cctp]{p.~\pageref*{n:cctp}}\\
+burn & destruction of USDC on the source chain & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:burn]{p.~\pageref*{n:burn}}\\
+mint & creation of USDC on the destination chain & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:mint]{p.~\pageref*{n:mint}}\\
+sender & account whose USDC a burn destroys & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:sender]{p.~\pageref*{n:sender}}\\
+recipient & account named to receive the mint & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:recipient]{p.~\pageref*{n:recipient}}\\
+same-address & sender and recipient are one address & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:same]{p.~\pageref*{n:same}}\\
+same-address share & fraction of transfers, or of value, that is same-address & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:share]{p.~\pageref*{n:share}}\\
+contract & sender with program code on the source chain & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:contract]{p.~\pageref*{n:contract}}\\
+key account & every other sender & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:key]{p.~\pageref*{n:key}}\\
+signer & account that signed the transaction holding the burn & \hyperref[sec:signer]{\S\ref*{sec:signer}} & \hyperref[n:signer]{p.~\pageref*{n:signer}}\\
+rule & pairing of burn and mint by address, time and amount & \hyperref[sec:rule]{\S\ref*{sec:rule}} & \hyperref[n:rule]{p.~\pageref*{n:rule}}\\
+precision & fraction of the rule's pairs that are true & \hyperref[sec:rule]{\S\ref*{sec:rule}} & \hyperref[n:precision]{p.~\pageref*{n:precision}}\\
+recall & fraction of true pairs the rule finds & \hyperref[sec:rule]{\S\ref*{sec:rule}} & \hyperref[n:recall]{p.~\pageref*{n:recall}}\\
+true pair & burn and mint joined by the fields of the protocol & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:true]{p.~\pageref*{n:true}}\\
+$A$ & sender of the transfer in Figure~\ref*{fig:rule} & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:fig]{p.~\pageref*{n:fig}}\\
+$B$ & recipient named by that burn & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:fig]{p.~\pageref*{n:fig}}\\
+$v$ & amount of the burn & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:fig]{p.~\pageref*{n:fig}}\\
+$v'$ & amount of the mint & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:fig]{p.~\pageref*{n:fig}}\\
+$t$ & time of the burn & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:fig]{p.~\pageref*{n:fig}}\\
+$t'$ & time of the mint & \hyperref[sec:data]{\S\ref*{sec:data}} & \hyperref[n:fig]{p.~\pageref*{n:fig}}\\
+\bottomrule
+\end{longtable}
+\end{document}

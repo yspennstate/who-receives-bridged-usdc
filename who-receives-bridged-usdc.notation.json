@@ -1,0 +1,97 @@
+{
+  "labels": {
+    "n:burn": [
+      "2",
+      "2",
+      "section*.2"
+    ],
+    "n:cctp": [
+      "2",
+      "2",
+      "section*.1"
+    ],
+    "n:contract": [
+      "2",
+      "2",
+      "section*.9"
+    ],
+    "n:fig": [
+      "2",
+      "2",
+      "section*.11"
+    ],
+    "n:key": [
+      "2",
+      "2",
+      "section*.10"
+    ],
+    "n:mint": [
+      "2",
+      "2",
+      "section*.3"
+    ],
+    "n:precision": [
+      "3",
+      "3",
+      "section*.13"
+    ],
+    "n:recall": [
+      "3",
+      "3",
+      "section*.14"
+    ],
+    "n:recipient": [
+      "2",
+      "2",
+      "section*.5"
+    ],
+    "n:rule": [
+      "3",
+      "2",
+      "section*.12"
+    ],
+    "n:same": [
+      "2",
+      "2",
+      "section*.6"
+    ],
+    "n:sender": [
+      "2",
+      "2",
+      "section*.4"
+    ],
+    "n:share": [
+      "2",
+      "2",
+      "section*.7"
+    ],
+    "n:signer": [
+      "5",
+      "4",
+      "section*.15"
+    ],
+    "n:true": [
+      "2",
+      "2",
+      "section*.8"
+    ],
+    "sec:data": [
+      "2",
+      "2",
+      "section.2"
+    ],
+    "sec:rule": [
+      "3",
+      "2",
+      "section.3"
+    ],
+    "sec:signer": [
+      "5",
+      "4",
+      "section.5"
+    ]
+  },
+  "pdf": "5e1e014c8721021b5d333817d7a2d257b65e83e4b764f5590295dcc81546fa4a",
+  "source": "b21931265d8bea324f9d85ce0c534e9f5f8f84bb82de417f4e6c69181e8d2d96",
+  "version": "1.0"
+}
