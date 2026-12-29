@@ -1,0 +1,13 @@
+{
+ "offered": 1693172,
+ "offered_elsewhere": 1308069,
+ "first_from_elsewhere": 921,
+ "second_from_elsewhere": 122,
+ "truth_from_elsewhere": 0,
+ "only_n": 385103,
+ "only_found1": 108508,
+ "only_right1": 108227,
+ "only_found2": 56265,
+ "only_right2": 56041,
+ "only_exact": 381050
+}

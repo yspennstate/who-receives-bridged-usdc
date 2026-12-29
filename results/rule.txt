@@ -1,0 +1,3 @@
+{'pairs': 381050, 'found': 108530, 'right': 107236, 'exact': 381050, 'same': 115802} right/same 0.9260
+days with no rule test: ['2026-12-13']
+control matches 15 over 141 days

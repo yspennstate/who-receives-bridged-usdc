@@ -1,0 +1,89 @@
+{
+ "days": 141,
+ "total": {
+  "exact": 381050,
+  "found1": 108530,
+  "right1": 107236,
+  "found2": 56266,
+  "right2": 55920,
+  "ctl1": 15,
+  "ctl2": 2,
+  "burns": 1693172,
+  "nosigner": 0
+ },
+ "by": {
+  "month 2026-08": {
+   "exact": 77848,
+   "found1": 25558,
+   "right1": 25256,
+   "found2": 7966,
+   "right2": 7932,
+   "ctl1": 2,
+   "ctl2": 0,
+   "burns": 297615,
+   "nosigner": 0
+  },
+  "kind key": {
+   "first": 44779,
+   "first_right": 44458,
+   "exact": 60534,
+   "second": 6,
+   "second_right": 6
+  },
+  "kind contract": {
+   "first": 63748,
+   "first_right": 62778,
+   "second": 56260,
+   "second_right": 55914,
+   "exact": 320516
+  },
+  "month 2026-09": {
+   "exact": 81137,
+   "found1": 24879,
+   "right1": 24580,
+   "found2": 14027,
+   "right2": 13980,
+   "ctl1": 9,
+   "ctl2": 0,
+   "burns": 358320,
+   "nosigner": 0
+  },
+  "month 2026-10": {
+   "exact": 81672,
+   "found1": 19556,
+   "right1": 19272,
+   "found2": 13623,
+   "right2": 13560,
+   "ctl1": 0,
+   "ctl2": 0,
+   "burns": 358531,
+   "nosigner": 0
+  },
+  "kind other": {
+   "first": 3
+  },
+  "month 2026-11": {
+   "exact": 89231,
+   "found1": 22766,
+   "right1": 22462,
+   "found2": 13248,
+   "right2": 13065,
+   "ctl1": 3,
+   "ctl2": 2,
+   "burns": 411820,
+   "nosigner": 0
+  },
+  "month 2026-12": {
+   "exact": 51162,
+   "found1": 15771,
+   "right1": 15666,
+   "found2": 7402,
+   "right2": 7383,
+   "ctl1": 1,
+   "ctl2": 0,
+   "burns": 266886,
+   "nosigner": 0
+  }
+ },
+ "mismatch": []
+}

@@ -1,0 +1,18 @@
+# pair_check.py, all days (A = 0x2917956e... on Base, B = 0x1601843c... on Ethereum)
+all burns 386614 USDC millions 21494.1
+('B>A', 'ethereum', 'base', 1) 11019 3019.4
+('A>B', 'base', 'ethereum', 1) 13678 3018.7
+('other>B', 'arbitrum', 'ethereum', 1) 861 263.6
+('B>A', 'ethereum', 'base', 2) 186 231.6
+('A>B', 'base', 'ethereum', 2) 454 206.1
+('B>other', 'ethereum', 'arbitrum', 1) 972 126.7
+('other>B', 'arbitrum', 'ethereum', 2) 104 21.4
+('B>other', 'ethereum', 'arbitrum', 2) 118 21.3
+month A>B, B>A (millions) {'2026-08': [424, 708], '2026-09': [401, 436], '2026-10': [812, 937], '2026-11': [1382, 940], '2026-12': [206, 231]}
+pair share of value 0.301
+
+# pair_chain.py, 15 November, mints on Base to A
+to 0x2917956e rows 978 | events from the other 191 | mint amounts that match 190
+
+# pair_eth2.py, 15 November, mints on Ethereum to B
+events 180 | mint amounts that match 179

@@ -1,0 +1,195 @@
+{
+ "days": 142,
+ "burns": 386614,
+ "differ": 268315,
+ "top": [
+  {
+   "depositor": "0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae",
+   "burns": 49727,
+   "differ": 49727,
+   "usdc_m": 1121.0,
+   "receivers": 25266,
+   "top1": 0.012,
+   "top10": 0.052
+  },
+  {
+   "depositor": "0x085b48ca6908dceafb4fae56c90709e1537ec9a7",
+   "burns": 22147,
+   "differ": 22147,
+   "usdc_m": 162.9,
+   "receivers": 1,
+   "top1": 1.0,
+   "top10": 1.0
+  },
+  {
+   "depositor": "0xc9c54d789ebc18169d942e781c75bb4e3d19a27b",
+   "burns": 19206,
+   "differ": 19206,
+   "usdc_m": 314.0,
+   "receivers": 3,
+   "top1": 0.991,
+   "top10": 1.0
+  },
+  {
+   "depositor": "0xf89a2a0f087627bca857162b678c507474f182e4",
+   "burns": 14464,
+   "differ": 14464,
+   "usdc_m": 6.4,
+   "receivers": 14464,
+   "top1": 0.0,
+   "top10": 0.001
+  },
+  {
+   "depositor": "0x2917956eff0b5eaf030abdb4ef4296df775009ca",
+   "burns": 14132,
+   "differ": 14132,
+   "usdc_m": 3224.7,
+   "receivers": 1,
+   "top1": 1.0,
+   "top10": 1.0
+  },
+  {
+   "depositor": "0x1601843c5e9bc251a3272907010afa41fa18347e",
+   "burns": 12295,
+   "differ": 12295,
+   "usdc_m": 3399.1,
+   "receivers": 2,
+   "top1": 0.911,
+   "top10": 1.0
+  },
+  {
+   "depositor": "0xaec53efdc5582dc78f52ed4cfa852bfa5bf0c1d3",
+   "burns": 11828,
+   "differ": 11828,
+   "usdc_m": 3.3,
+   "receivers": 11828,
+   "top1": 0.0,
+   "top10": 0.001
+  },
+  {
+   "depositor": "0x69460570c93f9de5e2edbc3052bf10125f0ca22d",
+   "burns": 9843,
+   "differ": 9843,
+   "usdc_m": 31.3,
+   "receivers": 5536,
+   "top1": 0.182,
+   "top10": 0.208
+  },
+  {
+   "depositor": "0xf9e6d0d6f3a4ce89384a1387a32ac124e5c3cf84",
+   "burns": 8894,
+   "differ": 8894,
+   "usdc_m": 8.4,
+   "receivers": 3499,
+   "top1": 0.407,
+   "top10": 0.473
+  },
+  {
+   "depositor": "0x328db6099416fd8010caa4b09d0283004c874653",
+   "burns": 8730,
+   "differ": 8730,
+   "usdc_m": 19.2,
+   "receivers": 3238,
+   "top1": 0.007,
+   "top10": 0.034
+  },
+  {
+   "depositor": "0xb3fa262d0fb521cc93be83d87b322b8a23daf3f0",
+   "burns": 6234,
+   "differ": 6234,
+   "usdc_m": 1176.5,
+   "receivers": 2567,
+   "top1": 0.041,
+   "top10": 0.148
+  },
+  {
+   "depositor": "0xb84e70079170ab8e9b4b0c4e097220b7db3fd6eb",
+   "burns": 4597,
+   "differ": 4597,
+   "usdc_m": 8.1,
+   "receivers": 2664,
+   "top1": 0.184,
+   "top10": 0.308
+  },
+  {
+   "depositor": "0x869ece96003f9969c0e0a69592d74d9107afe897",
+   "burns": 3715,
+   "differ": 3715,
+   "usdc_m": 6.9,
+   "receivers": 1809,
+   "top1": 0.01,
+   "top10": 0.051
+  },
+  {
+   "depositor": "0xa30968d3468316d957b9115eaad3c1c8e450116d",
+   "burns": 3583,
+   "differ": 3583,
+   "usdc_m": 19.2,
+   "receivers": 3,
+   "top1": 0.996,
+   "top10": 1.0
+  },
+  {
+   "depositor": "0x50cfe7c1938db66a1a6d2e86d36f39fbef3d5c4a",
+   "burns": 3294,
+   "differ": 3294,
+   "usdc_m": 296.4,
+   "receivers": 1,
+   "top1": 1.0,
+   "top10": 1.0
+  },
+  {
+   "depositor": "0xc75fdd24820ddcdadee9bb653ae6cd73ba8f0e80",
+   "burns": 2760,
+   "differ": 2760,
+   "usdc_m": 149.0,
+   "receivers": 2212,
+   "top1": 0.007,
+   "top10": 0.037
+  },
+  {
+   "depositor": "0xab830fcccb4f20bad23b7669d58cb35a96d57d5a",
+   "burns": 2209,
+   "differ": 2209,
+   "usdc_m": 0.4,
+   "receivers": 1,
+   "top1": 1.0,
+   "top10": 1.0
+  },
+  {
+   "depositor": "0x8e60b7b64b63cd56b18ebcecadcb79b04919286e",
+   "burns": 1964,
+   "differ": 1964,
+   "usdc_m": 54.8,
+   "receivers": 1053,
+   "top1": 0.085,
+   "top10": 0.194
+  },
+  {
+   "depositor": "0x3a23f943181408eac424116af7b7790c94cb97a5",
+   "burns": 1915,
+   "differ": 1915,
+   "usdc_m": 58.2,
+   "receivers": 1308,
+   "top1": 0.008,
+   "top10": 0.061
+  },
+  {
+   "depositor": "0x55b887d413a320674f80c84d370742b114d090b5",
+   "burns": 1575,
+   "differ": 1575,
+   "usdc_m": 40.7,
+   "receivers": 103,
+   "top1": 0.183,
+   "top10": 0.603
+  }
+ ],
+ "top20_differ": 203112,
+ "top20_by_kind": {
+  "many": 111180,
+  "few": 76866,
+  "mixed": 15066
+ },
+ "top50_receivers_share_of_differ": 0.428,
+ "distinct_receivers": 87692
+}

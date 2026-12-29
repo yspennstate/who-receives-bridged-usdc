@@ -1,0 +1,18 @@
+sender kind, burns, share of burns whose recipient is the sender / the signer / either,
+USDC in millions, the same three shares by value
+all                 386614 sender 0.3060 signer 0.2825 either 0.4590 | 21494.1 0.2869 0.3858 0.4089
+contract            324053 sender 0.2032 signer 0.1826 either 0.3858 | 13387.5 0.0279 0.1957 0.2236
+contract arbitrum   122138 sender 0.1355 signer 0.1623 either 0.2978 | 2355.1 0.0376 0.4234 0.4610
+contract base       104118 sender 0.1192 signer 0.2232 either 0.3423 | 4780.3 0.0165 0.0714 0.0879
+contract ethereum    97797 sender 0.3772 signer 0.1647 either 0.5418 | 6252.1 0.0329 0.2050 0.2380
+key                  62561 sender 0.8384 signer 0.8001 either 0.8385 | 8106.6 0.7148 0.6997 0.7148
+key arbitrum         16140 sender 0.8176 signer 0.7924 either 0.8177 | 1759.8 0.7093 0.6598 0.7093
+key base             17270 sender 0.9132 signer 0.8316 either 0.9135 | 1600.7 0.9763 0.9602 0.9763
+key ethereum         29151 sender 0.8056 signer 0.7857 either 0.8056 | 4746.1 0.6287 0.6266 0.6287
+m2026-08             78438 sender 0.3407 signer 0.2171 either 0.4474 | 3936.4 0.2858 0.3838 0.4095
+m2026-09             81922 sender 0.3267 signer 0.3129 either 0.5060 | 4030.5 0.2506 0.3171 0.3561
+m2026-10             82568 sender 0.2633 signer 0.3065 either 0.4355 | 4557.0 0.2432 0.3501 0.3656
+m2026-11             90381 sender 0.2804 signer 0.2813 either 0.4330 | 5863.2 0.2840 0.3788 0.3994
+m2026-12             53305 sender 0.3326 signer 0.2968 either 0.4846 | 3106.9 0.4053 0.5431 0.5578
+rest contract       297626 sender 0.2212 signer 0.1988 either 0.4200 | 6763.7 0.0551 0.3874 0.4426
+rest key             62561 sender 0.8384 signer 0.8001 either 0.8385 | 8106.6 0.7148 0.6997 0.7148
