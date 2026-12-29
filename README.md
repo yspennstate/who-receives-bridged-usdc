@@ -22,5 +22,7 @@ Run everything from the top folder, with Python, pyarrow and numpy.
    `agg/signer_rule.json`; the totals of the run are in `results/signer_rule.json`.
 9. `agg/dest_check.py` repeats both passes offering only the burns bound for the three chains. Its totals are in
    `results/offered_burns.json`.
+10. `agg/history.py` adds the third pass, which accepts an arrival at an earlier recipient of the sender, and
+    the comparison that accepts any address. Its totals are in `results/history.json`.
 
 The folder holds totals only. The per-burn records can be rebuilt with the programs from the public data.

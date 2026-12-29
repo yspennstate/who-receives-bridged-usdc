@@ -1,0 +1,44 @@
+{
+ "days": 141,
+ "total": {
+  "burns": 1693172,
+  "new": 327931,
+  "is_sender": 318680,
+  "is_signer": 149797,
+  "exact": 381050,
+  "two": 164796,
+  "two_right": 163156,
+  "lab": 125542,
+  "lab_right": 124476,
+  "lrn": 675,
+  "lrn_right": 648,
+  "lab_ctl": 26,
+  "any": 203722,
+  "any_right": 171754,
+  "used_before": 896764
+ },
+ "after30": {
+  "burns": 1406406,
+  "is_sender": 243734,
+  "used_before": 763013,
+  "new": 263435,
+  "is_signer": 136224,
+  "exact": 305710,
+  "two": 132488,
+  "two_right": 131163,
+  "lab": 104654,
+  "lab_right": 103787,
+  "lrn": 637,
+  "lrn_right": 612,
+  "lab_ctl": 22,
+  "any": 162468,
+  "any_right": 137713
+ },
+ "prior_recipients_quantiles": {
+  "0.25": 1,
+  "0.5": 4,
+  "0.75": 5,
+  "0.9": 6067,
+  "0.99": 71883
+ }
+}
