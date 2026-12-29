@@ -24,5 +24,7 @@ Run everything from the top folder, with Python, pyarrow and numpy.
    `results/offered_burns.json`.
 10. `agg/history.py` adds the third pass, which accepts an arrival at an earlier recipient of the sender, and
     the comparison that accepts any address. Its totals are in `results/history.json`.
+11. `agg/breadth.py` splits the signer pass by the number of different senders the signer has signed for; the
+   totals are in `results/breadth.json`.
 
 The folder holds totals only. The per-burn records can be rebuilt with the programs from the public data.

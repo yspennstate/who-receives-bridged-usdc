@@ -1,0 +1,31 @@
+{
+ "days": 141,
+ "total": {
+  "allfound|1": 25482,
+  "allfound|11-100": 50,
+  "allfound|2-10": 30734,
+  "allright|1": 25418,
+  "allright|11-100": 49,
+  "allright|2-10": 30453,
+  "exact": 381050,
+  "first": 108530,
+  "first_right": 107236,
+  "found|1": 31019,
+  "found|11-100": 34,
+  "found|2-10": 25213,
+  "offered|1": 694251,
+  "offered|11-100": 50409,
+  "offered|2-10": 329111,
+  "offered|over 100": 211349,
+  "one": 31019,
+  "one_right": 30937,
+  "one_shifted": 1,
+  "right|1": 30937,
+  "right|11-100": 33,
+  "right|2-10": 24950,
+  "second": 56266,
+  "second_right": 55920
+ },
+ "signers": 258294,
+ "signers_one_sender": 231607
+}
